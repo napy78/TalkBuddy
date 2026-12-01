@@ -103,8 +103,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
         viewModelScope.launch {
             try {
-                val r = if (gem) ClaudeClient.chatGemini(key, s.geminiModel, system, turns)
-                        else ClaudeClient.chat(key, s.model, system, turns)
+                val r = withRetry {
+                    if (gem) ClaudeClient.chatGemini(key, s.geminiModel, system, turns)
+                    else ClaudeClient.chat(key, s.model, system, turns)
+                }
                 val idx = messages.indexOfLast { it.fromUser }
                 if (idx >= 0 && r.score != null) {
                     messages[idx] = messages[idx].copy(score = r.score, corrections = r.corrections, tip = r.tip)

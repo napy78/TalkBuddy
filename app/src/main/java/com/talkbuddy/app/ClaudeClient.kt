@@ -4,9 +4,24 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlinx.coroutines.delay
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+
+class HttpError(val code: Int, msg: String) : IOException(msg)
+
+/** Riprova con pausa crescente su errori temporanei (sovraccarico / rate limit). */
+suspend fun <T> withRetry(block: suspend () -> T): T {
+    var wait = 2000L
+    repeat(3) {
+        try { return block() } catch (e: HttpError) {
+            if (e.code !in listOf(429, 500, 502, 503, 504)) throw e
+        }
+        delay(wait); wait *= 2
+    }
+    return block()
+}
 
 data class Turn(val role: String, val content: String)
 
@@ -63,7 +78,7 @@ Respond with ONLY a JSON object, no other text:
                 val text = stream?.bufferedReader()?.use { it.readText() } ?: ""
                 if (code !in 200..299) {
                     val msg = try { JSONObject(text).getJSONObject("error").getString("message") } catch (e: Exception) { text.take(200) }
-                    throw IOException("Errore $code: $msg")
+                    throw HttpError(code, "Errore $code: $msg")
                 }
                 val content = JSONObject(text).getJSONArray("content")
                 val sb = StringBuilder()
@@ -108,7 +123,7 @@ Respond with ONLY a JSON object, no other text:
                 val text = stream?.bufferedReader()?.use { it.readText() } ?: ""
                 if (code !in 200..299) {
                     val msg = try { JSONObject(text).getJSONObject("error").getString("message") } catch (e: Exception) { text.take(200) }
-                    throw IOException("Errore $code: $msg")
+                    throw HttpError(code, "Errore $code: $msg")
                 }
                 val parts = JSONObject(text).getJSONArray("candidates").getJSONObject(0)
                     .getJSONObject("content").getJSONArray("parts")
