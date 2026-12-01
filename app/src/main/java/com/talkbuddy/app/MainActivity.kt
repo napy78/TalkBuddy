@@ -13,6 +13,8 @@ import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -38,6 +40,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun App(vm: AppViewModel = viewModel()) {
     var tab by rememberSaveable { mutableIntStateOf(if ((if (vm.settings.provider == "gemini") vm.settings.geminiKey else vm.settings.apiKey).isBlank()) 2 else 0) }
+    CompositionLocalProvider(LocalContentColor provides Color.White) {
     Box(Modifier.fillMaxSize().background(bgBrush)) {
         if (vm.inChat) {
             BackHandler { vm.endSession() }
@@ -70,5 +73,6 @@ fun App(vm: AppViewModel = viewModel()) {
                 }
             }
         }
+    }
     }
 }

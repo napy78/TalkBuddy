@@ -12,7 +12,7 @@ class Store(ctx: Context) {
         return AppSettings(
             provider = p.getString("provider", d.provider) ?: d.provider,
             geminiKey = p.getString("geminiKey", d.geminiKey) ?: d.geminiKey,
-            geminiModel = p.getString("geminiModel", d.geminiModel) ?: d.geminiModel,
+            geminiModel = (p.getString("geminiModel", d.geminiModel) ?: d.geminiModel).let { if (it.startsWith("gemini-2.")) d.geminiModel else it },
             apiKey = p.getString("apiKey", d.apiKey) ?: d.apiKey,
             model = p.getString("model", d.model) ?: d.model,
             level = p.getString("level", d.level) ?: d.level,

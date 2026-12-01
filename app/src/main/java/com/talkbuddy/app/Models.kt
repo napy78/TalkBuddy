@@ -27,7 +27,7 @@ data class Topic(
 data class AppSettings(
     val provider: String = "gemini",
     val geminiKey: String = "",
-    val geminiModel: String = "gemini-2.5-flash",
+    val geminiModel: String = "gemini-3.8-flash",
     val apiKey: String = "",
     val model: String = "claude-haiku-5-5",
     val level: String = "B1",
@@ -37,8 +37,7 @@ data class AppSettings(
 )
 
 val GEMINI_MODELS = listOf(
-    "gemini-2.5-flash" to "Flash (consigliato)",
-    "gemini-2.5-flash-lite" to "Flash-Lite (piu' leggero)"
+    "gemini-3.8-flash" to "Gemini 3.8 Flash (consigliato)"
 )
 
 val LEVELS = listOf("A2", "B1", "B2", "C1")

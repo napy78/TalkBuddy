@@ -370,6 +370,13 @@ fun SettingsScreen(vm: AppViewModel, pad: PaddingValues) {
             }
         }
         Section("Modello AI") {
+            if (gem) {
+                OutlinedTextField(
+                    value = s.geminiModel, onValueChange = { vm.updateSettings(s.copy(geminiModel = it.trim())) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("ID modello") }
+                )
+                Text("Se Google ritira il modello, scrivi qui quello nuovo.", color = Muted, fontSize = 12.sp)
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (gem) GEMINI_MODELS.forEach { (id, label) ->
                     FilterChip(selected = s.geminiModel == id, onClick = { vm.updateSettings(s.copy(geminiModel = id)) }, label = { Text(label) })
