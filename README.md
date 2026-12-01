@@ -8,7 +8,7 @@ Android nativo (Kotlin + Jetpack Compose, minSdk 26).
 3. Oppure push su GitHub: il workflow `.github/workflows/build.yml` produce l'APK come artifact.
 
 ## Primo avvio
-Impostazioni → incolla la tua API key Anthropic, scegli livello (A2–C1) e modello.
+Impostazioni → scegli Gemini (gratis, chiave da aistudio.google.com/apikey) o Claude e incolla la chiave, scegli livello (A2–C1) e modello.
 
 ## Funzioni
 - Conversazione vocale: riconoscimento (SpeechRecognizer, en-US) → AI → voce (TextToSpeech)

@@ -77,6 +77,49 @@ Respond with ONLY a JSON object, no other text:
             }
         }
 
+    suspend fun chatGemini(apiKey: String, model: String, system: String, turns: List<Turn>): TutorReply =
+        withContext(Dispatchers.IO) {
+            val contents = JSONArray()
+            turns.forEach {
+                contents.put(JSONObject()
+                    .put("role", if (it.role == "assistant") "model" else "user")
+                    .put("parts", JSONArray().put(JSONObject().put("text", it.content))))
+            }
+            val body = JSONObject()
+                .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
+                .put("contents", contents)
+                .put("generationConfig", JSONObject()
+                    .put("responseMimeType", "application/json")
+                    .put("maxOutputTokens", 1000)
+                    .put("temperature", 0.8))
+            val conn = (URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent")
+                .openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 15000
+                readTimeout = 60000
+                doOutput = true
+                setRequestProperty("content-type", "application/json")
+                setRequestProperty("x-goog-api-key", apiKey)
+            }
+            try {
+                conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                val code = conn.responseCode
+                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                val text = stream?.bufferedReader()?.use { it.readText() } ?: ""
+                if (code !in 200..299) {
+                    val msg = try { JSONObject(text).getJSONObject("error").getString("message") } catch (e: Exception) { text.take(200) }
+                    throw IOException("Errore $code: $msg")
+                }
+                val parts = JSONObject(text).getJSONArray("candidates").getJSONObject(0)
+                    .getJSONObject("content").getJSONArray("parts")
+                val sb = StringBuilder()
+                for (i in 0 until parts.length()) sb.append(parts.getJSONObject(i).optString("text"))
+                parse(sb.toString())
+            } finally {
+                conn.disconnect()
+            }
+        }
+
     private fun parse(raw: String): TutorReply {
         return try {
             val s = raw.indexOf('{'); val e = raw.lastIndexOf('}')

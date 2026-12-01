@@ -92,7 +92,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun request() {
         val s = settings
-        if (s.apiKey.isBlank()) { error = "Inserisci la API key nelle Impostazioni."; return }
+        val gem = s.provider == "gemini"
+        val key = if (gem) s.geminiKey else s.apiKey
+        if (key.isBlank()) { error = "Inserisci la API key nelle Impostazioni."; return }
         loading = true; error = null
         val recent = messages.takeLast(24)
         val turns = (if (recent.firstOrNull()?.fromUser == true) emptyList() else listOf(Turn("user", ClaudeClient.START_MARKER))) +
@@ -101,7 +103,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
         viewModelScope.launch {
             try {
-                val r = ClaudeClient.chat(s.apiKey, s.model, system, turns)
+                val r = if (gem) ClaudeClient.chatGemini(key, s.geminiModel, system, turns)
+                        else ClaudeClient.chat(key, s.model, system, turns)
                 val idx = messages.indexOfLast { it.fromUser }
                 if (idx >= 0 && r.score != null) {
                     messages[idx] = messages[idx].copy(score = r.score, corrections = r.corrections, tip = r.tip)

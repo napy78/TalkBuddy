@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun App(vm: AppViewModel = viewModel()) {
-    var tab by rememberSaveable { mutableIntStateOf(if (vm.settings.apiKey.isBlank()) 2 else 0) }
+    var tab by rememberSaveable { mutableIntStateOf(if ((if (vm.settings.provider == "gemini") vm.settings.geminiKey else vm.settings.apiKey).isBlank()) 2 else 0) }
     Box(Modifier.fillMaxSize().background(bgBrush)) {
         if (vm.inChat) {
             BackHandler { vm.endSession() }

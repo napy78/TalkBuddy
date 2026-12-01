@@ -10,6 +10,9 @@ class Store(ctx: Context) {
     fun loadSettings(): AppSettings {
         val d = AppSettings()
         return AppSettings(
+            provider = p.getString("provider", d.provider) ?: d.provider,
+            geminiKey = p.getString("geminiKey", d.geminiKey) ?: d.geminiKey,
+            geminiModel = p.getString("geminiModel", d.geminiModel) ?: d.geminiModel,
             apiKey = p.getString("apiKey", d.apiKey) ?: d.apiKey,
             model = p.getString("model", d.model) ?: d.model,
             level = p.getString("level", d.level) ?: d.level,
@@ -21,7 +24,8 @@ class Store(ctx: Context) {
 
     fun saveSettings(s: AppSettings) {
         p.edit()
-            .putString("apiKey", s.apiKey).putString("model", s.model).putString("level", s.level)
+            .putString("provider", s.provider).putString("geminiKey", s.geminiKey)
+            .putString("geminiModel", s.geminiModel).putString("apiKey", s.apiKey).putString("model", s.model).putString("level", s.level)
             .putFloat("speed", s.speed).putBoolean("handsFree", s.handsFree)
             .putBoolean("explainIt", s.explainInItalian).apply()
     }

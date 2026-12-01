@@ -333,10 +333,22 @@ fun SettingsScreen(vm: AppViewModel, pad: PaddingValues) {
     ) {
         Text("Impostazioni", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
 
-        Section("API key Anthropic") {
+        Section("Servizio AI") {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = s.provider == "gemini", onClick = { vm.updateSettings(s.copy(provider = "gemini")) }, label = { Text("Gemini (gratis)") })
+                FilterChip(selected = s.provider == "claude", onClick = { vm.updateSettings(s.copy(provider = "claude")) }, label = { Text("Claude") })
+            }
+        }
+        val gem = s.provider == "gemini"
+        Section(if (gem) "API key Google Gemini" else "API key Anthropic") {
             OutlinedTextField(
-                value = s.apiKey, onValueChange = { vm.updateSettings(s.copy(apiKey = it.trim())) },
-                singleLine = true, modifier = Modifier.fillMaxWidth(), placeholder = { Text("sk-ant-…") },
+                value = if (gem) s.geminiKey else s.apiKey,
+                onValueChange = {
+                    val k = it.trim()
+                    vm.updateSettings(if (gem) s.copy(geminiKey = k) else s.copy(apiKey = k))
+                },
+                singleLine = true, modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text(if (gem) "AIza…" else "sk-ant-…") },
                 visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
                     IconButton(onClick = { show = !show }) {
@@ -344,7 +356,11 @@ fun SettingsScreen(vm: AppViewModel, pad: PaddingValues) {
                     }
                 }
             )
-            Text("Salvata solo su questo dispositivo.", color = Muted, fontSize = 12.sp)
+            Text(
+                if (gem) "Gratis su aistudio.google.com/apikey. Salvata solo su questo dispositivo."
+                else "Da console.anthropic.com. Salvata solo su questo dispositivo.",
+                color = Muted, fontSize = 12.sp
+            )
         }
         Section("Livello di inglese") {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -355,7 +371,9 @@ fun SettingsScreen(vm: AppViewModel, pad: PaddingValues) {
         }
         Section("Modello AI") {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MODELS.forEach { (id, label) ->
+                if (gem) GEMINI_MODELS.forEach { (id, label) ->
+                    FilterChip(selected = s.geminiModel == id, onClick = { vm.updateSettings(s.copy(geminiModel = id)) }, label = { Text(label) })
+                } else MODELS.forEach { (id, label) ->
                     FilterChip(selected = s.model == id, onClick = { vm.updateSettings(s.copy(model = id)) }, label = { Text(label) })
                 }
             }
